@@ -5,6 +5,7 @@ const vitestConfig = defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
+    globals: true,
   },
   resolve: {
     tsconfigPaths: true,
