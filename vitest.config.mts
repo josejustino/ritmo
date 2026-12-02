@@ -6,6 +6,7 @@ const vitestConfig = defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    forceRerunTriggers: ['**/src/**'],
   },
   resolve: {
     tsconfigPaths: true,
