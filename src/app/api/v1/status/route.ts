@@ -1,12 +1,33 @@
 import { query } from '@/infra/database';
 
 export async function GET() {
-  const result = await query({ text: 'SELECT 1 + 1 as sum;' });
-  console.log(result.rows);
-  return Response.json(
-    { chave: 'Ritmo: Aplicativo de produtividade e gestão de tempo.' },
-    {
-      status: 200,
+  const updatedAt = new Date().toISOString();
+
+  const databaseVersionResult = await query({ text: 'SHOW server_version;' });
+  const databaseVersionValue = databaseVersionResult.rows[0].server_version;
+
+  const databaseMaxConnectionsResult = await query({
+    text: 'SHOW max_connections;',
+  });
+  const databaseMaxConnnectionsValue = databaseMaxConnectionsResult.rows[0]
+    .max_connections as string;
+
+  const databaseName = process.env.POSTGRES_DB;
+  const databaseOpenedConnectionsResult = await query({
+    text: 'SELECT count(*)::int FROM pg_stat_activity WHERE datname = $1;',
+    values: [databaseName],
+  });
+  const databaseOpenedConnectionsValue =
+    databaseOpenedConnectionsResult.rows[0].count;
+
+  return Response.json({
+    updated_at: updatedAt,
+    dependencies: {
+      database: {
+        version: databaseVersionValue,
+        max_connections: parseInt(databaseMaxConnnectionsValue),
+        opened_connections: databaseOpenedConnectionsValue,
+      },
     },
-  );
+  });
 }
