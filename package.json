@@ -19,10 +19,14 @@
     "lint:prettier:fix": "prettier --write .",
     "lint:eslint:check": "eslint .",
     "test": "vitest",
-    "test:watch": "vitest --watch"
+    "test:watch": "vitest --watch",
+    "migration:create": "node-pg-migrate -m src/infra/migrations create",
+    "migration:up": "node-pg-migrate -m src/infra/migrations --envPath .env.development up"
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
     "next": "^16.4.6",
+    "node-pg-migrate": "^9.0.1",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
