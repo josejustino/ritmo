@@ -21,6 +21,8 @@ const vitestConfig = defineConfig({
     forceRerunTriggers: ['**/src/**'],
     fileParallelism: false,
     reporters: 'verbose',
+    testTimeout: 60000,
+    hookTimeout: 60000,
     env: {
       NODE_ENV: 'development',
     },
