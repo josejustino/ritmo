@@ -2,9 +2,9 @@ name: ritmo
 
 services:
   database:
-    container_name: "ritmo-postgres-dev"
+    container_name: 'ritmo-postgres-dev'
     image: 'postgres:19.0-alpine3.24'
     env_file:
-      - ../../.env.development 
+      - ../../.env.development
     ports:
-      - "5432:5432"
+      - '5432:5432'
