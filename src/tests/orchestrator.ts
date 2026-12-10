@@ -1,6 +1,7 @@
+import { query } from '@/infra/database';
 import retry from 'async-retry';
 
-export async function waitForAllServices() {
+async function waitForAllServices() {
   await waitForWebServer();
 
   async function waitForWebServer() {
@@ -15,3 +16,9 @@ export async function waitForAllServices() {
     }
   }
 }
+
+async function clearDatabase() {
+  await query({ text: 'drop schema public cascade; create schema public' });
+}
+
+export { waitForAllServices, clearDatabase };

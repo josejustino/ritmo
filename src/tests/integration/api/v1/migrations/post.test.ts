@@ -1,9 +1,8 @@
-import { query } from '@/infra/database';
-import { waitForAllServices } from '@/tests/orchestrator';
+import { clearDatabase, waitForAllServices } from '@/tests/orchestrator';
 
 beforeAll(async () => {
   await waitForAllServices();
-  await query({ text: 'drop schema public cascade; create schema public' });
+  await clearDatabase();
 });
 
 describe('POST /api/v1/migrations', () => {
