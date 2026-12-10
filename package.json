@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "node src/infra/scripts/run-dev.js",
     "test": "node src/infra/scripts/run-test.js",
-    "test:watch": "vitest --watch",
+    "test:watch": "vitest --watch --reporter=tree",
     "services:up": "docker compose -f src/infra/compose.yaml up -d",
     "services:stop": "docker compose -f src/infra/compose.yaml stop",
     "services:down": "docker compose -f src/infra/compose.yaml down",
