@@ -18,7 +18,7 @@ async function query(
     console.error(error);
     throw error;
   } finally {
-    await client.end();
+    await client?.end();
   }
 }
 
