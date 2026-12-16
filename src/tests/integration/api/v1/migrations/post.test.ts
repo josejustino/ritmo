@@ -30,7 +30,7 @@ describe('POST /api/v1/migrations', () => {
             method: 'POST',
           },
         );
-        expect(response.status).toBe(201);
+        expect(response.status).toBe(200);
 
         const responseBody2 = await response.json();
 

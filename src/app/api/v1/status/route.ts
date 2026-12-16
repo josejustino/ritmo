@@ -1,5 +1,5 @@
 import { query } from '@/infra/database';
-import { InternalServerError } from '@/infra/errors';
+import { InternalServerError, MethodNotAllowedError } from '@/infra/errors';
 
 export async function GET() {
   try {
@@ -33,7 +33,9 @@ export async function GET() {
       },
     });
   } catch (error) {
+    console.error(error);
     const publicErrorObject = new InternalServerError({
+      statusCode: error.status_code,
       cause: error,
     });
 
@@ -41,4 +43,31 @@ export async function GET() {
       status: publicErrorObject.status_code,
     });
   }
+}
+
+export async function POST() {
+  return methodNotAllowedResponse();
+}
+
+export async function PUT() {
+  return methodNotAllowedResponse();
+}
+
+export async function PATCH() {
+  return methodNotAllowedResponse();
+}
+
+export async function DELETE() {
+  return methodNotAllowedResponse();
+}
+
+export async function HEAD() {
+  return methodNotAllowedResponse();
+}
+
+async function methodNotAllowedResponse() {
+  const methodNotAllowedObject = new MethodNotAllowedError();
+  return Response.json(methodNotAllowedObject, {
+    status: methodNotAllowedObject.status_code,
+  });
 }
