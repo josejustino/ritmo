@@ -1,5 +1,5 @@
 import { query } from '@/infra/database';
-import { ValidationError } from '@/infra/errors';
+import { ValidationError, NotFoundError } from '@/infra/errors';
 
 type UserInputValuesProps = {
   username: string;
@@ -7,11 +7,43 @@ type UserInputValuesProps = {
   password: string;
 };
 
+async function findOneByUsername(username: string) {
+  const userFound = await runSelectQuery(username);
+
+  return userFound;
+
+  async function runSelectQuery(username: string) {
+    const results = await query({
+      text: `
+        SELECT
+          *
+        FROM
+          users
+        WHERE
+          LOWER(username) = LOWER($1)
+        LIMIT
+          1
+      ;`,
+      values: [username],
+    });
+
+    if (results.rowCount === 0) {
+      throw new NotFoundError({
+        message: 'O username informado não foi encontrado no sistema.',
+        action: 'Verifique se o username está digitado corretamente.',
+      });
+    }
+
+    return results.rows[0];
+  }
+}
+
 async function create(userInputValues: UserInputValuesProps) {
   await validateUniqueEmail(userInputValues.email);
   await validateUniqueUsername(userInputValues.username);
 
   const newUser = await runInsertQuery(userInputValues);
+
   return newUser;
 
   async function validateUniqueEmail(email: string) {
@@ -76,4 +108,4 @@ async function create(userInputValues: UserInputValuesProps) {
   }
 }
 
-export { create };
+export { create, findOneByUsername };
