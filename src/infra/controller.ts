@@ -1,11 +1,11 @@
-import { InternalServerError, ValidationError } from './errors';
+import { InternalServerError, ValidationError, NotFoundError } from './errors';
 
 type ErrorResponseProps = {
   status_code: number;
 } & Error;
 
 async function onErrorHandler(error: ErrorResponseProps) {
-  if (error instanceof ValidationError) {
+  if (error instanceof ValidationError || error instanceof NotFoundError) {
     return Response.json(error, {
       status: error.status_code,
     });
