@@ -1,4 +1,5 @@
 import { query } from '@/infra/database';
+import { runMigrations } from '@/models/migrator';
 import retry from 'async-retry';
 
 async function waitForAllServices() {
@@ -21,4 +22,8 @@ async function clearDatabase() {
   await query({ text: 'drop schema public cascade; create schema public' });
 }
 
-export { waitForAllServices, clearDatabase };
+async function runPendingMigrations() {
+  await runMigrations(false);
+}
+
+export { waitForAllServices, clearDatabase, runPendingMigrations };
