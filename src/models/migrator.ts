@@ -6,7 +6,7 @@ import { Client } from 'pg';
 const defaultMigrationOptions: Omit<RunnerOption, 'dbClient'> = {
   dir: join('src', 'infra', 'migrations'),
   direction: 'up',
-  verbose: true,
+  log: () => {},
   migrationsTable: 'pgmigrations',
 };
 
