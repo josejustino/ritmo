@@ -1,4 +1,5 @@
 import { query } from '@/infra/database';
+import { hash } from '@/models/password';
 import { ValidationError, NotFoundError } from '@/infra/errors';
 
 type UserInputValuesProps = {
@@ -41,6 +42,7 @@ async function findOneByUsername(username: string) {
 async function create(userInputValues: UserInputValuesProps) {
   await validateUniqueEmail(userInputValues.email);
   await validateUniqueUsername(userInputValues.username);
+  await hashPasswordInObject(userInputValues);
 
   const newUser = await runInsertQuery(userInputValues);
 
@@ -86,6 +88,11 @@ async function create(userInputValues: UserInputValuesProps) {
         action: 'Utilize outro username para realizar o cadastro.',
       });
     }
+  }
+
+  async function hashPasswordInObject(userInputValues: UserInputValuesProps) {
+    const hashedPassword = await hash(userInputValues.password);
+    userInputValues.password = hashedPassword;
   }
 
   async function runInsertQuery(userInputValues: UserInputValuesProps) {
