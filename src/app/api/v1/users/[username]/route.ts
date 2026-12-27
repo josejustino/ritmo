@@ -1,6 +1,6 @@
 import { onErrorHandler } from '@/infra/controller';
 import { MethodNotAllowedError } from '@/infra/errors';
-import { findOneByUsername } from '@/models/user';
+import { findOneByUsername, update, UserInputValuesProps } from '@/models/user';
 
 export async function GET(
   _request: Request,
@@ -17,15 +17,29 @@ export async function GET(
   }
 }
 
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ username: string }> },
+) {
+  try {
+    const { username } = await params;
+    const userInputValues = await request.json();
+
+    const updatedUser = await update(username, userInputValues);
+
+    return Response.json(updatedUser, {
+      status: 200,
+    });
+  } catch (error) {
+    return onErrorHandler(error);
+  }
+}
+
 export async function POST() {
   return methodNotAllowedResponse();
 }
 
 export async function PUT() {
-  return methodNotAllowedResponse();
-}
-
-export async function PATCH() {
   return methodNotAllowedResponse();
 }
 

@@ -5,6 +5,18 @@ type ErrorResponseProps = {
 } & Error;
 
 async function onErrorHandler(error: ErrorResponseProps) {
+  if (error instanceof SyntaxError) {
+    return Response.json(
+      {
+        name: 'ValidationError',
+        message: 'O corpo da requisição (JSON) está vazio ou malformado.',
+        action: 'Envie um JSON válido no corpo da requisição.',
+        status_code: 400,
+      },
+      { status: 400 },
+    );
+  }
+
   if (error instanceof ValidationError || error instanceof NotFoundError) {
     return Response.json(error, {
       status: error.status_code,
