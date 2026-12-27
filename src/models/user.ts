@@ -2,11 +2,88 @@ import { query } from '@/infra/database';
 import { hash } from '@/models/password';
 import { ValidationError, NotFoundError } from '@/infra/errors';
 
-type UserInputValuesProps = {
+export type UserInputValuesProps = {
+  id: string;
   username: string;
   email: string;
   password: string;
 };
+
+async function create(userInputValues: UserInputValuesProps) {
+  await validateUniqueUsername(userInputValues.username);
+  await validateUniqueEmail(userInputValues.email);
+  await hashPasswordInObject(userInputValues);
+
+  const newUser = await runInsertQuery(userInputValues);
+
+  return newUser;
+
+  async function runInsertQuery(userInputValues: UserInputValuesProps) {
+    const results = await query({
+      text: `
+      INSERT INTO 
+        users (username, email, password) 
+      VALUES 
+        ($1, $2, $3)
+      RETURNING
+        *
+      `,
+      values: [
+        userInputValues.username,
+        userInputValues.email,
+        userInputValues.password,
+      ],
+    });
+    return results.rows[0];
+  }
+}
+
+async function update(username: string, userInputValues: UserInputValuesProps) {
+  const currentUser = await findOneByUsername(username);
+
+  if ('username' in userInputValues) {
+    await validateUniqueUsername(userInputValues.username);
+  }
+
+  if ('email' in userInputValues) {
+    await validateUniqueEmail(userInputValues.email);
+  }
+
+  if ('password' in userInputValues) {
+    await hashPasswordInObject(userInputValues);
+  }
+
+  const userWithNewValues = { ...currentUser, ...userInputValues };
+  const updatedUser = await runUpdateQuery(userWithNewValues);
+
+  return updatedUser;
+
+  async function runUpdateQuery(userWithNewValues: UserInputValuesProps) {
+    const results = await query({
+      text: `
+        UPDATE
+          users
+        SET 
+          username = $2,
+          email = $3,
+          password = $4,
+          updated_at = timezone('utc', now())
+        WHERE
+          id = $1
+        RETURNING
+          *
+      `,
+      values: [
+        userWithNewValues.id,
+        userWithNewValues.username,
+        userWithNewValues.email,
+        userWithNewValues.password,
+      ],
+    });
+
+    return results.rows[0];
+  }
+}
 
 async function findOneByUsername(username: string) {
   const userFound = await runSelectQuery(username);
@@ -39,39 +116,9 @@ async function findOneByUsername(username: string) {
   }
 }
 
-async function create(userInputValues: UserInputValuesProps) {
-  await validateUniqueEmail(userInputValues.email);
-  await validateUniqueUsername(userInputValues.username);
-  await hashPasswordInObject(userInputValues);
-
-  const newUser = await runInsertQuery(userInputValues);
-
-  return newUser;
-
-  async function validateUniqueEmail(email: string) {
-    const results = await query({
-      text: `
-      SELECT 
-        email
-      FROM
-        users
-      WHERE
-        LOWER(email) = LOWER($1)
-      ;`,
-      values: [email],
-    });
-
-    if (results.rowCount > 0) {
-      throw new ValidationError({
-        message: 'O email informado já está sendo utilizado.',
-        action: 'Utilize outro email para realizar o cadastro.',
-      });
-    }
-  }
-
-  async function validateUniqueUsername(username: string) {
-    const results = await query({
-      text: `
+async function validateUniqueUsername(username: string) {
+  const results = await query({
+    text: `
         SELECT
           username
         FROM
@@ -79,40 +126,41 @@ async function create(userInputValues: UserInputValuesProps) {
         WHERE
           LOWER(username) = LOWER($1)
         ;`,
-      values: [username],
+    values: [username],
+  });
+
+  if (results.rowCount > 0) {
+    throw new ValidationError({
+      message: 'O username informado já está sendo utilizado.',
+      action: 'Utilize outro username para realizar esta operação.',
     });
-
-    if (results.rowCount > 0) {
-      throw new ValidationError({
-        message: 'O username informado já está sendo utilizado.',
-        action: 'Utilize outro username para realizar o cadastro.',
-      });
-    }
-  }
-
-  async function hashPasswordInObject(userInputValues: UserInputValuesProps) {
-    const hashedPassword = await hash(userInputValues.password);
-    userInputValues.password = hashedPassword;
-  }
-
-  async function runInsertQuery(userInputValues: UserInputValuesProps) {
-    const results = await query({
-      text: `
-      INSERT INTO 
-        users (username, email, password) 
-      VALUES 
-        ($1, $2, $3)
-      RETURNING
-        *
-      `,
-      values: [
-        userInputValues.username,
-        userInputValues.email,
-        userInputValues.password,
-      ],
-    });
-    return results.rows[0];
   }
 }
 
-export { create, findOneByUsername };
+async function validateUniqueEmail(email: string) {
+  const results = await query({
+    text: `
+      SELECT 
+        email
+      FROM
+        users
+      WHERE
+        LOWER(email) = LOWER($1)
+      ;`,
+    values: [email],
+  });
+
+  if (results.rowCount > 0) {
+    throw new ValidationError({
+      message: 'O email informado já está sendo utilizado.',
+      action: 'Utilize outro email para realizar esta operação.',
+    });
+  }
+}
+
+async function hashPasswordInObject(userInputValues: UserInputValuesProps) {
+  const hashedPassword = await hash(userInputValues.password);
+  userInputValues.password = hashedPassword;
+}
+
+export { create, findOneByUsername, update };
