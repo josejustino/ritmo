@@ -1,6 +1,7 @@
 import { version as uuidVersion } from 'uuid';
 import {
   clearDatabase,
+  createUser,
   runPendingMigrations,
   waitForAllServices,
 } from '@/tests/orchestrator';
@@ -14,32 +15,22 @@ beforeAll(async () => {
 describe('GET /api/v1/users', () => {
   describe('Anonymous user', () => {
     test('With exact case match', async () => {
-      const response1 = await fetch('http://localhost:3000/api/v1/users', {
-        method: 'POST',
-        headers: {
-          'Content-Types': 'application/json',
-        },
-        body: JSON.stringify({
-          username: 'MesmoCase',
-          email: 'mesmo.case@ritmo.com.br',
-          password: 'senha123',
-        }),
+      const createdUser = await createUser({
+        username: 'MesmoCase',
       });
 
-      expect(response1.status).toBe(201);
-
-      const response2 = await fetch(
+      const response = await fetch(
         'http://localhost:3000/api/v1/users/MesmoCase',
       );
 
-      expect(response2.status).toBe(200);
+      expect(response.status).toBe(200);
 
-      const response2Body = await response2.json();
+      const response2Body = await response.json();
 
       expect(response2Body).toEqual({
         id: response2Body.id,
         username: 'MesmoCase',
-        email: 'mesmo.case@ritmo.com.br',
+        email: createdUser.email,
         password: response2Body.password,
         created_at: response2Body.created_at,
         updated_at: response2Body.updated_at,
@@ -51,32 +42,22 @@ describe('GET /api/v1/users', () => {
     });
 
     test('With case mismatch', async () => {
-      const response1 = await fetch('http://localhost:3000/api/v1/users', {
-        method: 'POST',
-        headers: {
-          'Content-Types': 'application/json',
-        },
-        body: JSON.stringify({
-          username: 'CaseDiferente',
-          email: 'case.diferente@ritmo.com.br',
-          password: 'senha123',
-        }),
+      const createdUser = await createUser({
+        username: 'CaseDiferente',
       });
 
-      expect(response1.status).toBe(201);
-
-      const response2 = await fetch(
+      const response = await fetch(
         'http://localhost:3000/api/v1/users/casediferente',
       );
 
-      expect(response2.status).toBe(200);
+      expect(response.status).toBe(200);
 
-      const response2Body = await response2.json();
+      const response2Body = await response.json();
 
       expect(response2Body).toEqual({
         id: response2Body.id,
         username: 'CaseDiferente',
-        email: 'case.diferente@ritmo.com.br',
+        email: createdUser.email,
         password: response2Body.password,
         created_at: response2Body.created_at,
         updated_at: response2Body.updated_at,

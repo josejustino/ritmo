@@ -1,6 +1,7 @@
 import { version as uuidVersion } from 'uuid';
 import {
   clearDatabase,
+  createUser,
   runPendingMigrations,
   waitForAllServices,
 } from '@/tests/orchestrator';
@@ -62,33 +63,13 @@ describe('PATCH /api/v1/users', () => {
     });
 
     test('With duplicated "username"', async () => {
-      const user1Response = await fetch('http://localhost:3000/api/v1/users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: 'user1@ritmo.com.br',
-          username: 'user1',
-          password: 'senha123',
-        }),
+      await createUser({
+        username: 'user1',
       });
 
-      expect(user1Response.status).toBe(201);
-
-      const user2Response = await fetch('http://localhost:3000/api/v1/users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: 'user2@ritmo.com.br',
-          username: 'user2',
-          password: 'senha123',
-        }),
+      await createUser({
+        username: 'user2',
       });
-
-      expect(user2Response.status).toBe(201);
 
       const response = await fetch('http://localhost:3000/api/v1/users/user2', {
         method: 'PATCH',
@@ -113,36 +94,16 @@ describe('PATCH /api/v1/users', () => {
     });
 
     test('With duplicated "email"', async () => {
-      const user1Response = await fetch('http://localhost:3000/api/v1/users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: 'email1',
-          email: 'email1@ritmo.com.br',
-          password: 'senha123',
-        }),
+      const createdUser1 = await createUser({
+        email: 'email1@ritmo.com.br',
       });
 
-      expect(user1Response.status).toBe(201);
-
-      const user2Response = await fetch('http://localhost:3000/api/v1/users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: 'email2',
-          email: 'email2@ritmo.com.br',
-          password: 'senha123',
-        }),
+      await createUser({
+        email: 'email2@ritmo.com.br',
       });
-
-      expect(user2Response.status).toBe(201);
 
       const response = await fetch(
-        'http://localhost:3000/api/v1/users/email1',
+        `http://localhost:3000/api/v1/users/${createdUser1.username}`,
         {
           method: 'PATCH',
           headers: {
@@ -167,22 +128,12 @@ describe('PATCH /api/v1/users', () => {
     });
 
     test('With unique "username"', async () => {
-      const user1Response = await fetch('http://localhost:3000/api/v1/users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: 'uniqueUser1',
-          email: 'uniqueUser1@ritmo.com.br',
-          password: 'senha123',
-        }),
+      const createdUser = await createUser({
+        username: 'uniqueUser1',
       });
 
-      expect(user1Response.status).toBe(201);
-
       const response = await fetch(
-        'http://localhost:3000/api/v1/users/uniqueUser1',
+        `http://localhost:3000/api/v1/users/${createdUser.username}`,
         {
           method: 'PATCH',
           headers: {
@@ -199,7 +150,7 @@ describe('PATCH /api/v1/users', () => {
       expect(responseBody).toEqual({
         id: responseBody.id,
         username: 'uniqueUser2',
-        email: 'uniqueUser1@ritmo.com.br',
+        email: responseBody.email,
         password: responseBody.password,
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
@@ -213,22 +164,12 @@ describe('PATCH /api/v1/users', () => {
     });
 
     test('With unique "email"', async () => {
-      const user1Response = await fetch('http://localhost:3000/api/v1/users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: 'uniqueEmail1',
-          email: 'uniqueEmail1@ritmo.com.br',
-          password: 'senha123',
-        }),
+      const createdUser = await createUser({
+        email: 'uniqueEmail1@ritmo.com.br',
       });
 
-      expect(user1Response.status).toBe(201);
-
       const response = await fetch(
-        'http://localhost:3000/api/v1/users/uniqueEmail1',
+        `http://localhost:3000/api/v1/users/${createdUser.username}`,
         {
           method: 'PATCH',
           headers: {
@@ -244,7 +185,7 @@ describe('PATCH /api/v1/users', () => {
 
       expect(responseBody).toEqual({
         id: responseBody.id,
-        username: 'uniqueEmail1',
+        username: responseBody.username,
         email: 'uniqueEmail2@ritmo.com.br',
         password: responseBody.password,
         created_at: responseBody.created_at,
@@ -259,22 +200,12 @@ describe('PATCH /api/v1/users', () => {
     });
 
     test('With new "password"', async () => {
-      const user1Response = await fetch('http://localhost:3000/api/v1/users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: 'newPassword1',
-          email: 'newPassword1@ritmo.com.br',
-          password: 'senha123',
-        }),
+      const createdUser = await createUser({
+        password: 'senha123',
       });
 
-      expect(user1Response.status).toBe(201);
-
       const response = await fetch(
-        'http://localhost:3000/api/v1/users/newPassword1',
+        `http://localhost:3000/api/v1/users/${createdUser.username}`,
         {
           method: 'PATCH',
           headers: {
@@ -290,8 +221,8 @@ describe('PATCH /api/v1/users', () => {
 
       expect(responseBody).toEqual({
         id: responseBody.id,
-        username: 'newPassword1',
-        email: 'newPassword1@ritmo.com.br',
+        username: responseBody.username,
+        email: responseBody.email,
         password: responseBody.password,
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
@@ -303,14 +234,14 @@ describe('PATCH /api/v1/users', () => {
 
       expect(responseBody.updated_at > responseBody.created_at).toBeTruthy();
 
-      const userInDatabase = await findOneByUsername('newPassword1');
+      const userInDatabase = await findOneByUsername(createdUser.username);
       const correctPasswordMatch = await compare(
         'newPassword2',
         userInDatabase.password as string,
       );
 
       const incorrectPasswordMatch = await compare(
-        'newPassword1',
+        createdUser.password,
         userInDatabase.password as string,
       );
 

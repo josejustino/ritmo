@@ -1,6 +1,10 @@
+import retry from 'async-retry';
+import { faker } from '@faker-js/faker';
 import { query } from '@/infra/database';
 import { runMigrations } from '@/models/migrator';
-import retry from 'async-retry';
+import { create, UserInputValuesProps } from '@/models/user';
+
+type UserObjectProps = Partial<UserInputValuesProps>;
 
 async function waitForAllServices() {
   await waitForWebServer();
@@ -26,4 +30,14 @@ async function runPendingMigrations() {
   await runMigrations(false);
 }
 
-export { waitForAllServices, clearDatabase, runPendingMigrations };
+async function createUser(userObject: UserObjectProps = {}) {
+  return await create({
+    username:
+      userObject?.username ||
+      faker.internet.username().replaceAll(/[^a-zA-Z0-9]/g, ''),
+    email: userObject?.email || faker.internet.email(),
+    password: userObject?.password || 'validpassword',
+  });
+}
+
+export { waitForAllServices, clearDatabase, runPendingMigrations, createUser };

@@ -1,4 +1,4 @@
-import { Client, QueryResult } from 'pg';
+import { Client, QueryResult, QueryResultRow } from 'pg';
 import { ServiceError } from './errors';
 
 type QueryObject = {
@@ -6,14 +6,14 @@ type QueryObject = {
   values?: unknown[];
 };
 
-async function query(
+async function query<Row extends QueryResultRow>(
   queryObject: QueryObject,
-): Promise<QueryResult<Record<string, unknown>>> {
+): Promise<QueryResult<Row>> {
   let client: Client;
 
   try {
     client = await getNewClient();
-    const result = await client.query(queryObject);
+    const result = await client.query<Row>(queryObject);
     return result;
   } catch (error) {
     const serviceErrorObject = new ServiceError({
