@@ -2,11 +2,23 @@ import { query } from '@/infra/database';
 import { hash } from '@/models/password';
 import { ValidationError, NotFoundError } from '@/infra/errors';
 
-export type UserInputValuesProps = {
+type UserDTO = {
   id: string;
   username: string;
   email: string;
   password: string;
+  created_at: Date;
+  udpated_at: Date;
+};
+
+export type UserInputValuesProps = {
+  username: string;
+  email: string;
+  password: string;
+};
+
+type UpdateUserInputValuesProps = UserInputValuesProps & {
+  id: string;
 };
 
 async function create(userInputValues: UserInputValuesProps) {
@@ -58,7 +70,7 @@ async function update(username: string, userInputValues: UserInputValuesProps) {
 
   return updatedUser;
 
-  async function runUpdateQuery(userWithNewValues: UserInputValuesProps) {
+  async function runUpdateQuery(userWithNewValues: UpdateUserInputValuesProps) {
     const results = await query({
       text: `
         UPDATE
@@ -90,8 +102,8 @@ async function findOneByUsername(username: string) {
 
   return userFound;
 
-  async function runSelectQuery(username: string) {
-    const results = await query({
+  async function runSelectQuery(username: string): Promise<UserDTO> {
+    const results = await query<UserDTO>({
       text: `
         SELECT
           *
