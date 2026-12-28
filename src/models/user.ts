@@ -1,15 +1,7 @@
+import * as z from 'zod';
 import { query } from '@/infra/database';
 import { hash } from '@/models/password';
 import { ValidationError, NotFoundError } from '@/infra/errors';
-
-type UserDTO = {
-  id: string;
-  username: string;
-  email: string;
-  password: string;
-  created_at: Date;
-  udpated_at: Date;
-};
 
 export type UserInputValuesProps = {
   username: string;
@@ -20,6 +12,17 @@ export type UserInputValuesProps = {
 type UpdateUserInputValuesProps = UserInputValuesProps & {
   id: string;
 };
+
+const UserRowSchema = z.object({
+  id: z.string(),
+  username: z.string(),
+  email: z.string(),
+  password: z.string(),
+  created_at: z.date(),
+  updated_at: z.date(),
+});
+
+type UserDTO = z.infer<typeof UserRowSchema>;
 
 async function create(userInputValues: UserInputValuesProps) {
   await validateUniqueUsername(userInputValues.username);
@@ -46,7 +49,7 @@ async function create(userInputValues: UserInputValuesProps) {
         userInputValues.password,
       ],
     });
-    return results.rows[0];
+    return UserRowSchema.parse(results.rows[0]);
   }
 }
 
@@ -71,7 +74,7 @@ async function update(username: string, userInputValues: UserInputValuesProps) {
   return updatedUser;
 
   async function runUpdateQuery(userWithNewValues: UpdateUserInputValuesProps) {
-    const results = await query({
+    const results = await query<UserDTO>({
       text: `
         UPDATE
           users
@@ -93,7 +96,7 @@ async function update(username: string, userInputValues: UserInputValuesProps) {
       ],
     });
 
-    return results.rows[0];
+    return UserRowSchema.parse(results.rows[0]);
   }
 }
 
@@ -102,7 +105,7 @@ async function findOneByUsername(username: string) {
 
   return userFound;
 
-  async function runSelectQuery(username: string): Promise<UserDTO> {
+  async function runSelectQuery(username: string) {
     const results = await query<UserDTO>({
       text: `
         SELECT
@@ -124,7 +127,7 @@ async function findOneByUsername(username: string) {
       });
     }
 
-    return results.rows[0];
+    return UserRowSchema.parse(results.rows[0]);
   }
 }
 
