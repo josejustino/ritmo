@@ -1,6 +1,6 @@
 import { onErrorHandler } from '@/infra/controller';
 import { MethodNotAllowedError } from '@/infra/errors';
-import { findOneByUsername, update, UserInputValuesProps } from '@/models/user';
+import { findOneByUsername, update } from '@/models/user';
 
 export async function GET(
   _request: Request,
