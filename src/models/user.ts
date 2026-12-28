@@ -57,14 +57,17 @@ async function update(username: string, userInputValues: UserInputValuesProps) {
   const currentUser = await findOneByUsername(username);
 
   if ('username' in userInputValues) {
+    await validateHasUsername(userInputValues.username);
     await validateUniqueUsername(userInputValues.username);
   }
 
   if ('email' in userInputValues) {
+    await validateHasEmail(userInputValues.email);
     await validateUniqueEmail(userInputValues.email);
   }
 
   if ('password' in userInputValues) {
+    await validateHasPassword(userInputValues.password);
     await hashPasswordInObject(userInputValues);
   }
 
@@ -169,6 +172,33 @@ async function validateUniqueEmail(email: string) {
     throw new ValidationError({
       message: 'O email informado já está sendo utilizado.',
       action: 'Utilize outro email para realizar esta operação.',
+    });
+  }
+}
+
+async function validateHasUsername(username: string) {
+  if (!username) {
+    throw new ValidationError({
+      message: 'O username precisa ser informado.',
+      action: 'O username não pode ser vazio ou nulo. Tente novamente.',
+    });
+  }
+}
+
+async function validateHasEmail(email: string) {
+  if (!email) {
+    throw new ValidationError({
+      message: 'O email precisa ser informado.',
+      action: 'O email não pode ser vazio ou nulo. Tente novamente.',
+    });
+  }
+}
+
+async function validateHasPassword(password: string) {
+  if (!password) {
+    throw new ValidationError({
+      message: 'A senha precisa ser informada.',
+      action: 'A senha não pode ser vazia ou nula. Tente novamente.',
     });
   }
 }

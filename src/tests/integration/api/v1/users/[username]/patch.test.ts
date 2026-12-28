@@ -62,6 +62,96 @@ describe('PATCH /api/v1/users', () => {
       });
     });
 
+    test('With empty "username"', async () => {
+      const createdUser = await createUser({
+        username: 'emptyUsername',
+      });
+
+      const response = await fetch(
+        `http://localhost:3000/api/v1/users/${createdUser.username}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            username: '',
+          }),
+        },
+      );
+
+      expect(response.status).toBe(400);
+
+      const responseBody = await response.json();
+
+      expect(responseBody).toEqual({
+        name: 'ValidationError',
+        message: 'O username precisa ser informado.',
+        action: 'O username não pode ser vazio ou nulo. Tente novamente.',
+        status_code: 400,
+      });
+    });
+
+    test('With empty "email"', async () => {
+      const createdUser = await createUser({
+        email: 'contato@ritmo.com.br',
+      });
+
+      const response = await fetch(
+        `http://localhost:3000/api/v1/users/${createdUser.username}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: '',
+          }),
+        },
+      );
+
+      expect(response.status).toBe(400);
+
+      const responseBody = await response.json();
+
+      expect(responseBody).toEqual({
+        name: 'ValidationError',
+        message: 'O email precisa ser informado.',
+        action: 'O email não pode ser vazio ou nulo. Tente novamente.',
+        status_code: 400,
+      });
+    });
+
+    test('With empty "password"', async () => {
+      const createdUser = await createUser({
+        password: 'senha123',
+      });
+
+      const response = await fetch(
+        `http://localhost:3000/api/v1/users/${createdUser.username}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            password: '',
+          }),
+        },
+      );
+
+      expect(response.status).toBe(400);
+
+      const responseBody = await response.json();
+
+      expect(responseBody).toEqual({
+        name: 'ValidationError',
+        message: 'A senha precisa ser informada.',
+        action: 'A senha não pode ser vazia ou nula. Tente novamente.',
+        status_code: 400,
+      });
+    });
+
     test('With duplicated "username"', async () => {
       await createUser({
         username: 'user1',
